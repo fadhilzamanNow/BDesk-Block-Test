@@ -170,22 +170,36 @@ function RouteComponent() {
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
-                {Array.from({ length: Math.min(totalPages, 3) }, (_, i) => i + 1).map((p) => (
-                  <Button
-                    key={p}
-                    className={p === page ? "h-8 w-8 bg-[#3B82F6] hover:bg-blue-600 text-white p-0" : "h-8 w-8 text-gray-600 p-0"}
-                    variant={p === page ? "default" : "ghost"}
-                    onClick={() => setPage(p)}
-                  >
-                    {p}
-                  </Button>
-                ))}
-                {totalPages > 3 && (
+                {page > 2 && (
                   <>
-                    <span className="text-gray-400">...</span>
                     <Button
-                      className={totalPages === page ? "h-8 w-8 bg-[#3B82F6] hover:bg-blue-600 text-white p-0" : "h-8 w-8 text-gray-600 p-0"}
-                      variant={totalPages === page ? "default" : "ghost"}
+                      variant="ghost"
+                      className="h-8 w-8 text-gray-600 p-0"
+                      onClick={() => setPage(1)}
+                    >
+                      1
+                    </Button>
+                    {page > 3 && <span className="text-gray-400">...</span>}
+                  </>
+                )}
+                {Array.from({ length: 3 }, (_, i) => page - 1 + i)
+                  .filter((p) => p >= 1 && p <= totalPages)
+                  .map((p) => (
+                    <Button
+                      key={p}
+                      className={p === page ? "h-8 w-8 bg-[#3B82F6] hover:bg-blue-600 text-white p-0" : "h-8 w-8 text-gray-600 p-0"}
+                      variant={p === page ? "default" : "ghost"}
+                      onClick={() => setPage(p)}
+                    >
+                      {p}
+                    </Button>
+                  ))}
+                {page < totalPages - 1 && (
+                  <>
+                    {page < totalPages - 2 && <span className="text-gray-400">...</span>}
+                    <Button
+                      variant="ghost"
+                      className="h-8 w-8 text-gray-600 p-0"
                       onClick={() => setPage(totalPages)}
                     >
                       {totalPages}
