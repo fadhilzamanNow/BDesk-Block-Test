@@ -1,7 +1,5 @@
 import axios from "axios";
 
-const ALPHA_VANTAGE_API = "https://www.alphavantage.co/query";
-
 export interface TimeSeriesData {
   "1. open": string;
   "2. high": string;
@@ -21,13 +19,16 @@ export interface StockResponse {
 
 export const dashboardApi = {
   getTimeSeries: async (symbol = "IBM") => {
-    const { data } = await axios.get<StockResponse>(ALPHA_VANTAGE_API, {
-      params: {
-        function: "TIME_SERIES_DAILY",
-        symbol,
-        apikey: "demo",
+    const { data } = await axios.get<StockResponse>(
+      import.meta.env.VITE_DASHBOARD_BACKEND_URL,
+      {
+        params: {
+          function: "TIME_SERIES_DAILY",
+          symbol,
+          apikey: "demo",
+        },
       },
-    });
+    );
     return data;
   },
 };
