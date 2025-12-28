@@ -10,7 +10,7 @@ export const Route = createRootRoute({
     return (
       <>
         {isLoading && (
-          <div className="fixed inset-0 bg-black/20 z-50 flex items-center justify-center">
+          <div className="fixed inset-0 bg-black/20 z-52 flex items-center justify-center">
             <Spinner />
           </div>
         )}

@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import { createFileRoute } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
 import google from "@/assets/google.svg";
 import { useLogin } from "@/hooks/useAuth";
 import { loginSchema, type LoginPayload } from "@/api/types/auth";
@@ -24,13 +25,9 @@ function RouteComponent() {
   const { mutateAsync: login } = useLogin();
 
   const onSubmit = (data: LoginPayload) => {
-    console.log(data);
     login(data, {
-      onSuccess: (res) => {
-        console.log("Responnya : ", res);
-      },
-      onError: (err) => {
-        console.log("error message : ", err.message);
+      onError: (err: any) => {
+        toast.error(err?.message || "Login gagal");
       },
     });
   };
@@ -88,8 +85,8 @@ function RouteComponent() {
 
           <div className="flex justify-end">
             <a
-              href="#"
-              className="text-sm font-semibold text-primary hover:underline"
+              onClick={() => toast.info("Fitur belum tersedia")}
+              className="text-sm font-semibold text-primary hover:underline cursor-pointer"
             >
               Forgot Password
             </a>
@@ -109,6 +106,7 @@ function RouteComponent() {
           <Button
             type="button"
             variant="outline"
+            onClick={() => toast.info("Fitur belum tersedia")}
             className="w-full h-11 border-gray-200 text-gray-700 font-semibold hover:bg-gray-50 flex items-center justify-center gap-2"
           >
             <img src={google} />

@@ -12,7 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublicRouteImport } from './routes/_public'
 import { Route as PrivateRouteImport } from './routes/_private'
 import { Route as SplatRouteImport } from './routes/$'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as PublicPostRouteImport } from './routes/_public/post'
 import { Route as PublicLoginRouteImport } from './routes/_public/login'
 import { Route as PrivateUserManagementRouteImport } from './routes/_private/user-management'
@@ -38,10 +38,10 @@ const SplatRoute = SplatRouteImport.update({
   path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
+const PublicIndexRoute = PublicIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => PublicRoute,
 } as any)
 const PublicPostRoute = PublicPostRouteImport.update({
   id: '/post',
@@ -100,7 +100,6 @@ const PrivateCategoryRoute = PrivateCategoryRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/category': typeof PrivateCategoryRoute
   '/dashboard': typeof PrivateDashboardRoute
@@ -113,9 +112,9 @@ export interface FileRoutesByFullPath {
   '/user-management': typeof PrivateUserManagementRoute
   '/login': typeof PublicLoginRoute
   '/post': typeof PublicPostRoute
+  '/': typeof PublicIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/category': typeof PrivateCategoryRoute
   '/dashboard': typeof PrivateDashboardRoute
@@ -128,10 +127,10 @@ export interface FileRoutesByTo {
   '/user-management': typeof PrivateUserManagementRoute
   '/login': typeof PublicLoginRoute
   '/post': typeof PublicPostRoute
+  '/': typeof PublicIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/_private': typeof PrivateRouteWithChildren
   '/_public': typeof PublicRouteWithChildren
@@ -146,11 +145,11 @@ export interface FileRoutesById {
   '/_private/user-management': typeof PrivateUserManagementRoute
   '/_public/login': typeof PublicLoginRoute
   '/_public/post': typeof PublicPostRoute
+  '/_public/': typeof PublicIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
     | '/$'
     | '/category'
     | '/dashboard'
@@ -163,9 +162,9 @@ export interface FileRouteTypes {
     | '/user-management'
     | '/login'
     | '/post'
+    | '/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
     | '/$'
     | '/category'
     | '/dashboard'
@@ -178,9 +177,9 @@ export interface FileRouteTypes {
     | '/user-management'
     | '/login'
     | '/post'
+    | '/'
   id:
     | '__root__'
-    | '/'
     | '/$'
     | '/_private'
     | '/_public'
@@ -195,10 +194,10 @@ export interface FileRouteTypes {
     | '/_private/user-management'
     | '/_public/login'
     | '/_public/post'
+    | '/_public/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
   PrivateRoute: typeof PrivateRouteWithChildren
   PublicRoute: typeof PublicRouteWithChildren
@@ -227,12 +226,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
+    '/_public/': {
+      id: '/_public/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof PublicIndexRouteImport
+      parentRoute: typeof PublicRoute
     }
     '/_public/post': {
       id: '/_public/post'
@@ -344,18 +343,19 @@ const PrivateRouteWithChildren =
 interface PublicRouteChildren {
   PublicLoginRoute: typeof PublicLoginRoute
   PublicPostRoute: typeof PublicPostRoute
+  PublicIndexRoute: typeof PublicIndexRoute
 }
 
 const PublicRouteChildren: PublicRouteChildren = {
   PublicLoginRoute: PublicLoginRoute,
   PublicPostRoute: PublicPostRoute,
+  PublicIndexRoute: PublicIndexRoute,
 }
 
 const PublicRouteWithChildren =
   PublicRoute._addFileChildren(PublicRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
   PrivateRoute: PrivateRouteWithChildren,
   PublicRoute: PublicRouteWithChildren,
