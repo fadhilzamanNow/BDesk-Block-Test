@@ -19,6 +19,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { usePosts, useTags } from "@/hooks/usePosts";
 import { useState, useMemo, useEffect } from "react";
 import { useSavedPostsStore } from "@/stores/useSavedPostsStore";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_public/post")({
   component: RouteComponent,
@@ -244,7 +245,10 @@ function RouteComponent() {
                           User {post.userId}
                         </span>
                       </div>
-                      <h5 className="text-sm font-bold text-gray-900 leading-snug group-hover:underline cursor-pointer">
+                      <h5
+                        onClick={() => toast.info("Post detail coming soon!")}
+                        className="text-sm font-bold text-gray-900 leading-snug group-hover:underline cursor-pointer"
+                      >
                         {post.title}
                       </h5>
                       <div className="flex items-center gap-4 text-[10px] text-gray-400">
@@ -262,6 +266,7 @@ function RouteComponent() {
                 <Button
                   variant="outline"
                   className="w-full mt-6 border-gray-200 text-sm font-semibold h-10"
+                  onClick={() => toast.info("See all saved posts coming soon!")}
                 >
                   See all <ArrowUpRight className="ml-2 h-4 w-4" />
                 </Button>

@@ -9,6 +9,7 @@ import { Badge } from "./ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { useSavedPostsStore } from "@/stores/useSavedPostsStore";
 import type { Post } from "@/api/types/post";
+import { toast } from "sonner";
 
 interface BlogCardProps {
   post: Post;
@@ -63,7 +64,10 @@ export const BlogCard = ({ post }: BlogCardProps) => {
 
       {/* Content */}
       <div className="space-y-2">
-        <h3 className="text-lg font-bold text-gray-900 leading-tight group-hover:text-[#567099] transition-colors cursor-pointer line-clamp-2">
+        <h3
+          onClick={() => toast.info("Post detail coming soon!")}
+          className="text-lg font-bold text-gray-900 leading-tight group-hover:text-[#567099] transition-colors cursor-pointer line-clamp-2"
+        >
           {post.title}
         </h3>
         <p className="text-sm text-gray-500 line-clamp-2 leading-relaxed">

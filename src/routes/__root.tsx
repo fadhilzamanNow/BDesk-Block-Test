@@ -1,7 +1,7 @@
 import { createRootRoute, Outlet } from "@tanstack/react-router";
 import { useLoadingStore } from "@/stores/useLoadingStore";
-import { Loader2 } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
+import { Toaster } from "sonner";
 
 export const Route = createRootRoute({
   component: () => {
@@ -15,6 +15,7 @@ export const Route = createRootRoute({
           </div>
         )}
         <Outlet />
+        <Toaster position="top-right" />
       </>
     );
   },
