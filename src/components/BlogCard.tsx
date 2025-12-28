@@ -7,23 +7,24 @@ import {
 } from "lucide-react";
 import { Badge } from "./ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-export interface BlogPost {
-  id: number;
-  title: string;
-  body: string;
-  tags: string[];
-  reactions: {
-    likes: number;
-    dislikes: number;
-  };
-  views: number;
-  userId: number;
-}
+import { useSavedPostsStore } from "@/stores/useSavedPostsStore";
+import type { Post } from "@/api/types/post";
 
 interface BlogCardProps {
-  post: BlogPost;
+  post: Post;
 }
 export const BlogCard = ({ post }: BlogCardProps) => {
+  const { savePost, removePost, isSaved } = useSavedPostsStore();
+  const saved = isSaved(post.id);
+
+  const handleSave = () => {
+    if (saved) {
+      removePost(post.id);
+    } else {
+      savePost(post);
+    }
+  };
+
   const randomImage = `https://picsum.photos/seed/${post.id}/800/500`;
   const authorAvatar = `https://i.pravatar.cc/150?u=${post.userId}`;
   return (
@@ -102,8 +103,11 @@ export const BlogCard = ({ post }: BlogCardProps) => {
           {post.tags[0]}
         </span>
         <div className="flex gap-2">
-          <button className="text-gray-400 hover:text-gray-900 transition-colors">
-            <Bookmark className="h-4 w-4" />
+          <button
+            onClick={handleSave}
+            className={saved ? "text-yellow-500" : "text-gray-400 hover:text-gray-900 transition-colors"}
+          >
+            <Bookmark className="h-4 w-4" fill={saved ? "currentColor" : "none"} />
           </button>
           <button className="text-gray-400 hover:text-gray-900 transition-colors">
             <MoreHorizontal className="h-4 w-4" />

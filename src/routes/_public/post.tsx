@@ -16,48 +16,64 @@ import {
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { usePosts } from "@/hooks/usePosts";
-import { useState } from "react";
+import { usePosts, useTags } from "@/hooks/usePosts";
+import { useState, useMemo, useEffect } from "react";
+import { useSavedPostsStore } from "@/stores/useSavedPostsStore";
 
 export const Route = createFileRoute("/_public/post")({
   component: RouteComponent,
 });
 
-const SAVED_POSTS = [
-  {
-    id: 101,
-    title: "You are Using ChatGPT Wrong!",
-    author: "Wade Warren",
-    date: "Jun 15",
-    likes: 346,
-    comments: 23,
-  },
-  {
-    id: 102,
-    title: "BlackBerry failed because it was stubborn",
-    author: "Kristin Watson",
-    date: "Jun 15",
-    likes: 346,
-    comments: 23,
-  },
-];
-
-const TAGS = [
-  "Mental Health",
-  "Software Development",
-  "Start Up",
-  "Education",
-  "Politic",
-];
+const TABS = ["All Topics", "tech", "education"] as const;
 
 const LIMIT = 6;
 
 function RouteComponent() {
   const [page, setPage] = useState(1);
+  const [activeTab, setActiveTab] = useState<string>("All Topics");
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const savedPosts = useSavedPostsStore((s) => s.savedPosts);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const skip = (page - 1) * LIMIT;
-  const { data, isLoading } = usePosts({ limit: LIMIT, skip });
+  const tag = activeTab === "All Topics" ? undefined : activeTab;
+
+  const { data, isLoading } = usePosts({
+    limit: LIMIT,
+    skip,
+    tag,
+    q: debouncedSearch || undefined,
+  });
+  const { data: allTags } = useTags();
+
+  const recommendTags = useMemo(() => {
+    if (!allTags || allTags.length <= 5) return allTags ?? [];
+    const start = Math.floor(Math.random() * (allTags.length - 5));
+    return allTags.slice(start, start + 5);
+  }, [allTags]);
+
   const posts = data?.posts ?? [];
   const totalPages = Math.ceil((data?.total ?? 0) / LIMIT);
+
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab);
+    setPage(1);
+    setSearch("");
+  };
+
+  const handleTagClick = (tag: string) => {
+    setActiveTab(tag);
+    setPage(1);
+    setSearch("");
+  };
 
   return (
     <div>
@@ -90,6 +106,8 @@ function RouteComponent() {
                   <Input
                     placeholder="Search blogs"
                     className="pl-10 h-11 bg-white border-gray-200"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
                   />
                 </div>
                 <div className="flex items-center gap-2">
@@ -113,15 +131,19 @@ function RouteComponent() {
                 <button className="text-gray-400 hover:text-gray-600">
                   <Plus className="h-4 w-4" />
                 </button>
-                <button className="text-gray-500 hover:text-gray-900 font-medium pb-3 whitespace-nowrap">
-                  All Topics
-                </button>
-                <button className="text-gray-900 font-bold border-b-2 border-[#FFCE00] pb-3 whitespace-nowrap">
-                  Technology
-                </button>
-                <button className="text-gray-500 hover:text-gray-900 font-medium pb-3 whitespace-nowrap">
-                  Education
-                </button>
+                {TABS.map((tab) => (
+                  <button
+                    key={tab}
+                    onClick={() => handleTabChange(tab)}
+                    className={
+                      activeTab === tab
+                        ? "text-gray-900 font-bold border-b-2 border-[#FFCE00] pb-3 whitespace-nowrap"
+                        : "text-gray-500 hover:text-gray-900 font-medium pb-3 whitespace-nowrap"
+                    }
+                  >
+                    {tab === "tech" ? "Technology" : tab === "education" ? "Education" : tab}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -189,13 +211,14 @@ function RouteComponent() {
                 Recommend Tags
               </h4>
               <div className="flex flex-wrap gap-2">
-                {TAGS.map((tag) => (
+                {recommendTags.map((tag) => (
                   <Badge
-                    key={tag}
+                    key={tag.slug}
                     variant="secondary"
                     className="bg-gray-100 hover:bg-gray-200 text-gray-600 font-normal px-3 py-1.5 rounded-full cursor-pointer"
+                    onClick={() => handleTagClick(tag.slug)}
                   >
-                    {tag}
+                    {tag.name}
                   </Badge>
                 ))}
               </div>
@@ -205,42 +228,44 @@ function RouteComponent() {
                 Recently saved
               </h4>
               <div className="space-y-6">
-                {SAVED_POSTS.map((post) => (
-                  <div key={post.id} className="flex flex-col space-y-2 group">
-                    <div className="flex items-center gap-2">
-                      <Avatar className="h-5 w-5">
-                        <AvatarImage
-                          src={`https://i.pravatar.cc/150?u=${post.id}`}
-                        />
-                        <AvatarFallback>U</AvatarFallback>
-                      </Avatar>
-                      <span className="text-sm text-gray-600">
-                        {post.author}
-                      </span>
-                    </div>
-                    <h5 className="text-sm font-bold text-gray-900 leading-snug group-hover:underline cursor-pointer">
-                      {post.title}
-                    </h5>
-                    <div className="flex items-center gap-4 text-[10px] text-gray-400">
-                      <span>{post.date}</span>
-                      <div className="flex items-center gap-1">
-                        <ThumbsUp className="h-3 w-3" />
-                        {post.likes}
+                {savedPosts.length === 0 ? (
+                  <p className="text-sm text-gray-400">No saved posts yet</p>
+                ) : (
+                  savedPosts.slice(0, 5).map((post) => (
+                    <div key={post.id} className="flex flex-col space-y-2 group">
+                      <div className="flex items-center gap-2">
+                        <Avatar className="h-5 w-5">
+                          <AvatarImage
+                            src={`https://i.pravatar.cc/150?u=${post.userId}`}
+                          />
+                          <AvatarFallback>U</AvatarFallback>
+                        </Avatar>
+                        <span className="text-sm text-gray-600">
+                          User {post.userId}
+                        </span>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <MessageCircle className="h-3 w-3" />
-                        {post.comments}
+                      <h5 className="text-sm font-bold text-gray-900 leading-snug group-hover:underline cursor-pointer">
+                        {post.title}
+                      </h5>
+                      <div className="flex items-center gap-4 text-[10px] text-gray-400">
+                        <div className="flex items-center gap-1">
+                          <ThumbsUp className="h-3 w-3" />
+                          {post.reactions.likes}
+                        </div>
+                        <span>{post.views} views</span>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
-              <Button
-                variant="outline"
-                className="w-full mt-6 border-gray-200 text-sm font-semibold h-10"
-              >
-                See all <ArrowUpRight className="ml-2 h-4 w-4" />
-              </Button>
+              {savedPosts.length > 5 && (
+                <Button
+                  variant="outline"
+                  className="w-full mt-6 border-gray-200 text-sm font-semibold h-10"
+                >
+                  See all <ArrowUpRight className="ml-2 h-4 w-4" />
+                </Button>
+              )}
             </div>
           </div>
         </div>

@@ -1,3 +1,9 @@
+export interface Tag {
+  slug: string;
+  name: string;
+  url: string;
+}
+
 export interface PostQueryParams {
   q?: string;
   limit?: number;
