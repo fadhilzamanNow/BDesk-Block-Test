@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { AlignLeft, Search, Bell, Clock, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -8,12 +9,37 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { SidebarContent } from "@/components/Sidebar";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useLocation } from "@tanstack/react-router";
+
+const pageTitles: Record<string, string> = {
+  "/dashboard": "Dashboard",
+  "/token": "Token",
+  "/category": "Category",
+  "/source": "Source",
+  "/gateway": "Gateway",
+  "/mapper": "Mapper",
+  "/module-prompt": "Module Prompt",
+  "/user-management": "User Management",
+  "/role": "Role",
+};
 
 export function Navbar() {
+  const [open, setOpen] = useState(false);
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
+  const location = useLocation();
+  const pageTitle = pageTitles[location.pathname] || "Dashboard";
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768) setOpen(false);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const today = new Date().toLocaleDateString("id-ID", {
     weekday: "long",
@@ -30,12 +56,19 @@ export function Navbar() {
   return (
     <header className="h-16 bg-white border-b border-gray-100 flex items-center justify-between px-6 sticky top-0 z-30">
       <div className="flex items-center gap-4">
-        <button className="text-gray-500 hover:text-gray-700 md:hidden">
-          <AlignLeft className="h-5 w-5" />
-        </button>
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger asChild>
+            <button className="text-gray-500 hover:text-[#567099] hover:bg-gray-100 p-1.5 rounded-md transition-colors md:hidden">
+              <AlignLeft className="h-5 w-5" />
+            </button>
+          </SheetTrigger>
+          <SheetContent side="left" className="p-0 w-64">
+            <SidebarContent onLinkClick={() => setOpen(false)} />
+          </SheetContent>
+        </Sheet>
         <div className="flex items-center gap-3">
           <AlignLeft className="h-5 w-5 text-[#567099] hidden md:block" />
-          <h1 className="text-lg font-semibold text-gray-800">Dashboard</h1>
+          <h1 className="text-lg font-semibold text-gray-800">{pageTitle}</h1>
         </div>
       </div>
 

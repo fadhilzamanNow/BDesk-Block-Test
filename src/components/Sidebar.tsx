@@ -45,11 +45,11 @@ const menuGroups = [
   },
 ];
 
-export function Sidebar() {
+export function SidebarContent({ onLinkClick }: { onLinkClick?: () => void }) {
   const location = useLocation();
 
   return (
-    <aside className="w-64 h-screen bg-white border-r border-gray-100 flex flex-col flex-shrink-0">
+    <>
       <div className="h-16 flex items-center px-6 border-b border-gray-50/50">
         <div className="flex items-center gap-2">
           <img src={logo} alt="Logo" />
@@ -75,6 +75,7 @@ export function Sidebar() {
                   <Link
                     key={item.name}
                     to={item.href}
+                    onClick={onLinkClick}
                     className={cn(
                       "flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors",
                       isActive
@@ -96,6 +97,14 @@ export function Sidebar() {
           </div>
         ))}
       </div>
+    </>
+  );
+}
+
+export function Sidebar() {
+  return (
+    <aside className="w-64 h-screen bg-white border-r border-gray-100 flex flex-col flex-shrink-0">
+      <SidebarContent />
     </aside>
   );
 }
