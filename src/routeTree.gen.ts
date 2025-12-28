@@ -15,7 +15,15 @@ import { Route as SplatRouteImport } from './routes/$'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PublicPostRouteImport } from './routes/_public/post'
 import { Route as PublicLoginRouteImport } from './routes/_public/login'
+import { Route as PrivateUserManagementRouteImport } from './routes/_private/user-management'
+import { Route as PrivateTokenRouteImport } from './routes/_private/token'
+import { Route as PrivateSourceRouteImport } from './routes/_private/source'
+import { Route as PrivateRoleRouteImport } from './routes/_private/role'
+import { Route as PrivateModulePromptRouteImport } from './routes/_private/module-prompt'
+import { Route as PrivateMapperRouteImport } from './routes/_private/mapper'
+import { Route as PrivateGatewayRouteImport } from './routes/_private/gateway'
 import { Route as PrivateDashboardRouteImport } from './routes/_private/dashboard'
+import { Route as PrivateCategoryRouteImport } from './routes/_private/category'
 
 const PublicRoute = PublicRouteImport.update({
   id: '/_public',
@@ -45,23 +53,79 @@ const PublicLoginRoute = PublicLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => PublicRoute,
 } as any)
+const PrivateUserManagementRoute = PrivateUserManagementRouteImport.update({
+  id: '/user-management',
+  path: '/user-management',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateTokenRoute = PrivateTokenRouteImport.update({
+  id: '/token',
+  path: '/token',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateSourceRoute = PrivateSourceRouteImport.update({
+  id: '/source',
+  path: '/source',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateRoleRoute = PrivateRoleRouteImport.update({
+  id: '/role',
+  path: '/role',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateModulePromptRoute = PrivateModulePromptRouteImport.update({
+  id: '/module-prompt',
+  path: '/module-prompt',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateMapperRoute = PrivateMapperRouteImport.update({
+  id: '/mapper',
+  path: '/mapper',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateGatewayRoute = PrivateGatewayRouteImport.update({
+  id: '/gateway',
+  path: '/gateway',
+  getParentRoute: () => PrivateRoute,
+} as any)
 const PrivateDashboardRoute = PrivateDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateCategoryRoute = PrivateCategoryRouteImport.update({
+  id: '/category',
+  path: '/category',
   getParentRoute: () => PrivateRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/category': typeof PrivateCategoryRoute
   '/dashboard': typeof PrivateDashboardRoute
+  '/gateway': typeof PrivateGatewayRoute
+  '/mapper': typeof PrivateMapperRoute
+  '/module-prompt': typeof PrivateModulePromptRoute
+  '/role': typeof PrivateRoleRoute
+  '/source': typeof PrivateSourceRoute
+  '/token': typeof PrivateTokenRoute
+  '/user-management': typeof PrivateUserManagementRoute
   '/login': typeof PublicLoginRoute
   '/post': typeof PublicPostRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/category': typeof PrivateCategoryRoute
   '/dashboard': typeof PrivateDashboardRoute
+  '/gateway': typeof PrivateGatewayRoute
+  '/mapper': typeof PrivateMapperRoute
+  '/module-prompt': typeof PrivateModulePromptRoute
+  '/role': typeof PrivateRoleRoute
+  '/source': typeof PrivateSourceRoute
+  '/token': typeof PrivateTokenRoute
+  '/user-management': typeof PrivateUserManagementRoute
   '/login': typeof PublicLoginRoute
   '/post': typeof PublicPostRoute
 }
@@ -71,22 +135,64 @@ export interface FileRoutesById {
   '/$': typeof SplatRoute
   '/_private': typeof PrivateRouteWithChildren
   '/_public': typeof PublicRouteWithChildren
+  '/_private/category': typeof PrivateCategoryRoute
   '/_private/dashboard': typeof PrivateDashboardRoute
+  '/_private/gateway': typeof PrivateGatewayRoute
+  '/_private/mapper': typeof PrivateMapperRoute
+  '/_private/module-prompt': typeof PrivateModulePromptRoute
+  '/_private/role': typeof PrivateRoleRoute
+  '/_private/source': typeof PrivateSourceRoute
+  '/_private/token': typeof PrivateTokenRoute
+  '/_private/user-management': typeof PrivateUserManagementRoute
   '/_public/login': typeof PublicLoginRoute
   '/_public/post': typeof PublicPostRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$' | '/dashboard' | '/login' | '/post'
+  fullPaths:
+    | '/'
+    | '/$'
+    | '/category'
+    | '/dashboard'
+    | '/gateway'
+    | '/mapper'
+    | '/module-prompt'
+    | '/role'
+    | '/source'
+    | '/token'
+    | '/user-management'
+    | '/login'
+    | '/post'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$' | '/dashboard' | '/login' | '/post'
+  to:
+    | '/'
+    | '/$'
+    | '/category'
+    | '/dashboard'
+    | '/gateway'
+    | '/mapper'
+    | '/module-prompt'
+    | '/role'
+    | '/source'
+    | '/token'
+    | '/user-management'
+    | '/login'
+    | '/post'
   id:
     | '__root__'
     | '/'
     | '/$'
     | '/_private'
     | '/_public'
+    | '/_private/category'
     | '/_private/dashboard'
+    | '/_private/gateway'
+    | '/_private/mapper'
+    | '/_private/module-prompt'
+    | '/_private/role'
+    | '/_private/source'
+    | '/_private/token'
+    | '/_private/user-management'
     | '/_public/login'
     | '/_public/post'
   fileRoutesById: FileRoutesById
@@ -142,6 +248,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicLoginRouteImport
       parentRoute: typeof PublicRoute
     }
+    '/_private/user-management': {
+      id: '/_private/user-management'
+      path: '/user-management'
+      fullPath: '/user-management'
+      preLoaderRoute: typeof PrivateUserManagementRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/token': {
+      id: '/_private/token'
+      path: '/token'
+      fullPath: '/token'
+      preLoaderRoute: typeof PrivateTokenRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/source': {
+      id: '/_private/source'
+      path: '/source'
+      fullPath: '/source'
+      preLoaderRoute: typeof PrivateSourceRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/role': {
+      id: '/_private/role'
+      path: '/role'
+      fullPath: '/role'
+      preLoaderRoute: typeof PrivateRoleRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/module-prompt': {
+      id: '/_private/module-prompt'
+      path: '/module-prompt'
+      fullPath: '/module-prompt'
+      preLoaderRoute: typeof PrivateModulePromptRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/mapper': {
+      id: '/_private/mapper'
+      path: '/mapper'
+      fullPath: '/mapper'
+      preLoaderRoute: typeof PrivateMapperRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/gateway': {
+      id: '/_private/gateway'
+      path: '/gateway'
+      fullPath: '/gateway'
+      preLoaderRoute: typeof PrivateGatewayRouteImport
+      parentRoute: typeof PrivateRoute
+    }
     '/_private/dashboard': {
       id: '/_private/dashboard'
       path: '/dashboard'
@@ -149,15 +304,38 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateDashboardRouteImport
       parentRoute: typeof PrivateRoute
     }
+    '/_private/category': {
+      id: '/_private/category'
+      path: '/category'
+      fullPath: '/category'
+      preLoaderRoute: typeof PrivateCategoryRouteImport
+      parentRoute: typeof PrivateRoute
+    }
   }
 }
 
 interface PrivateRouteChildren {
+  PrivateCategoryRoute: typeof PrivateCategoryRoute
   PrivateDashboardRoute: typeof PrivateDashboardRoute
+  PrivateGatewayRoute: typeof PrivateGatewayRoute
+  PrivateMapperRoute: typeof PrivateMapperRoute
+  PrivateModulePromptRoute: typeof PrivateModulePromptRoute
+  PrivateRoleRoute: typeof PrivateRoleRoute
+  PrivateSourceRoute: typeof PrivateSourceRoute
+  PrivateTokenRoute: typeof PrivateTokenRoute
+  PrivateUserManagementRoute: typeof PrivateUserManagementRoute
 }
 
 const PrivateRouteChildren: PrivateRouteChildren = {
+  PrivateCategoryRoute: PrivateCategoryRoute,
   PrivateDashboardRoute: PrivateDashboardRoute,
+  PrivateGatewayRoute: PrivateGatewayRoute,
+  PrivateMapperRoute: PrivateMapperRoute,
+  PrivateModulePromptRoute: PrivateModulePromptRoute,
+  PrivateRoleRoute: PrivateRoleRoute,
+  PrivateSourceRoute: PrivateSourceRoute,
+  PrivateTokenRoute: PrivateTokenRoute,
+  PrivateUserManagementRoute: PrivateUserManagementRoute,
 }
 
 const PrivateRouteWithChildren =

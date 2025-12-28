@@ -1,16 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { DashboardLayout } from "@/components/DashboardLayout";
+
 export const Route = createFileRoute("/_private")({
   component: RouteComponent,
 });
 
 function RouteComponent() {
   return (
-    <div>
-      <span>Private</span>
-      <div>
-        <Outlet />
-      </div>
-    </div>
+    <DashboardLayout>
+      <Outlet />
+    </DashboardLayout>
   );
 }
