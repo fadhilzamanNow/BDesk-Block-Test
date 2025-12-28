@@ -5,11 +5,16 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { toast } from "sonner";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { useNavigate } from "@tanstack/react-router";
 
 export function Navbar() {
+  const { user, logout } = useAuthStore();
+  const navigate = useNavigate();
+
   const today = new Date().toLocaleDateString("id-ID", {
     weekday: "long",
     day: "numeric",
@@ -18,7 +23,8 @@ export function Navbar() {
   });
 
   const handleLogout = () => {
-    toast.info("Logout coming soon!");
+    logout();
+    navigate({ to: "/login" });
   };
 
   return (
@@ -59,13 +65,26 @@ export function Navbar() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Avatar className="h-8 w-8 ml-2 border border-gray-200 cursor-pointer">
-                <AvatarImage src="https://i.pravatar.cc/150?u=admin" />
+                <AvatarImage src={user?.image} />
                 <AvatarFallback className="bg-[#E3F2FD] text-[#567099]">
-                  AD
+                  {user?.firstName?.[0]}{user?.lastName?.[0]}
                 </AvatarFallback>
               </Avatar>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="w-72">
+              <div className="flex items-center gap-3 p-3">
+                <Avatar className="h-10 w-10">
+                  <AvatarImage src={user?.image} />
+                  <AvatarFallback className="bg-[#E3F2FD] text-[#567099]">
+                    {user?.firstName?.[0]}{user?.lastName?.[0]}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex flex-col">
+                  <span className="text-sm font-medium">{user?.username}</span>
+                  <span className="text-xs text-gray-500">{user?.email}</span>
+                </div>
+              </div>
+              <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout} className="text-red-600">
                 <LogOut className="h-4 w-4 mr-2" />
                 Logout

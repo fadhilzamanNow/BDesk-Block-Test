@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useLoadingStore } from "@/stores/useLoadingStore";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 export const baseApi = axios.create({
   baseURL: import.meta.env.VITE_BACKEND_URL,
@@ -8,7 +9,7 @@ export const baseApi = axios.create({
 
 baseApi.interceptors.request.use((config) => {
   useLoadingStore.getState().setLoading(true);
-  const token = localStorage.getItem("token");
+  const token = useAuthStore.getState().accessToken;
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -20,8 +21,29 @@ baseApi.interceptors.response.use(
     useLoadingStore.getState().setLoading(false);
     return response;
   },
-  (error) => {
+  async (error) => {
     useLoadingStore.getState().setLoading(false);
+    const originalRequest = error.config;
+
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+      const refreshToken = useAuthStore.getState().refreshToken;
+
+      if (refreshToken) {
+        try {
+          const { data } = await axios.post(
+            `${import.meta.env.VITE_BACKEND_URL}/auth/refresh`,
+            { refreshToken, expiresInMins: 60 }
+          );
+          useAuthStore.getState().setAuth(data);
+          originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
+          return baseApi(originalRequest);
+        } catch {
+          useAuthStore.getState().logout();
+          window.location.href = "/login";
+        }
+      }
+    }
     return Promise.reject(error);
   }
 );
