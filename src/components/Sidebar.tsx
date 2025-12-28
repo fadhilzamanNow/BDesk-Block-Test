@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link, useLocation } from "@tanstack/react-router";
+import logo from "@/assets/logo.svg";
 
 const menuGroups = [
   {
@@ -51,22 +52,7 @@ export function Sidebar() {
     <aside className="w-64 h-screen bg-white border-r border-gray-100 flex flex-col flex-shrink-0">
       <div className="h-16 flex items-center px-6 border-b border-gray-50/50">
         <div className="flex items-center gap-2">
-          <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
-            <path
-              d="M10 10 H 20 V 20 H 10 Z"
-              fill="#567099"
-              className="origin-center -rotate-12 translate-y-1"
-            />
-            <path
-              d="M10 10 L 25 10 L 25 25 L 15 35 L 10 35 Z"
-              fill="#3B5480"
-              style={{ mixBlendMode: "multiply" }}
-            />
-            <path
-              d="M10 8H26C27.1046 8 28 8.89543 28 10V18H18L10 28V8Z"
-              fill="#364d79"
-            />
-          </svg>
+          <img src={logo} alt="Logo" />
           <span className="text-xl font-bold text-gray-900 tracking-tight">
             Vortex
           </span>
