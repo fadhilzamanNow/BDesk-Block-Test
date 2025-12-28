@@ -26,7 +26,7 @@ function LandingPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-20">
         <div className="space-y-8">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-gray-900 tracking-tight leading-tight">
-            <span className="text-[#567099]">Vortex</span> <br />
+            Vortex <br />
             Center <span className="text-[#567099]">(Welcome)</span>
           </h1>
           <p className="text-lg text-gray-600 leading-relaxed max-w-lg">
@@ -43,7 +43,7 @@ function LandingPage() {
         </div>
 
         <div className="w-full h-[400px] lg:h-[500px] flex items-center justify-center">
-          <img src={dashboardHero} alt="Dashboard Hero" className="w-full h-full object-contain scale-125" />
+          <img src={dashboardHero} alt="Dashboard Hero" className="w-full h-full object-contain scale-100 lg:scale-125" />
         </div>
       </div>
 

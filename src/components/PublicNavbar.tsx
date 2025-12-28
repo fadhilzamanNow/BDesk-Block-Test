@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { toast } from "sonner";
 import logo from "@/assets/logo.svg";
 
-const navLinks = [
+const baseNavLinks = [
   { name: "Home", href: "#" },
   { name: "Talenta", href: "#" },
   { name: "Klien", href: "#" },
@@ -12,6 +12,9 @@ const navLinks = [
 ];
 
 export function PublicNavbar() {
+  const location = useLocation();
+  const isIndex = location.pathname === "/";
+  const navLinks = isIndex ? [...baseNavLinks, { name: "FaQ", href: "#" }] : baseNavLinks;
   return (
     <nav className="w-full bg-white border-b border-gray-100 py-4 sticky top-0 z-50">
       <div className="container mx-auto flex items-center justify-between px-6 md:px-12">

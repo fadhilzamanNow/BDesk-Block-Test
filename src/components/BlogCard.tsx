@@ -1,11 +1,11 @@
 import {
   Bookmark,
+  Calendar,
   Eye,
   MoreHorizontal,
   ThumbsDown,
   ThumbsUp,
 } from "lucide-react";
-import { Badge } from "./ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { useSavedPostsStore } from "@/stores/useSavedPostsStore";
 import type { Post } from "@/api/types/post";
@@ -37,18 +37,6 @@ export const BlogCard = ({ post }: BlogCardProps) => {
           alt={post.title}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        {/* Optional: Overlay tags on image for a modern look */}
-        <div className="absolute top-3 left-3 flex gap-1">
-          {post.tags.slice(0, 2).map((tag) => (
-            <Badge
-              key={tag}
-              variant="secondary"
-              className="bg-white/90 text-black text-[10px] hover:bg-white"
-            >
-              {tag}
-            </Badge>
-          ))}
-        </div>
       </div>
 
       {/* Author Info (Placeholder based on UserID) */}
@@ -65,7 +53,7 @@ export const BlogCard = ({ post }: BlogCardProps) => {
       {/* Content */}
       <div className="space-y-2">
         <h3
-          onClick={() => toast.info("Post detail coming soon!")}
+          onClick={() => toast.info("Fitur belum tersedia")}
           className="text-lg font-bold text-gray-900 leading-tight group-hover:text-[#567099] transition-colors cursor-pointer line-clamp-2"
         >
           {post.title}
@@ -78,17 +66,22 @@ export const BlogCard = ({ post }: BlogCardProps) => {
       {/* Footer / Metadata */}
       <div className="pt-2 flex items-center justify-between text-xs text-gray-400 mt-auto">
         <div className="flex items-center gap-4">
+          {/* Date */}
+          <div className="flex items-center gap-1.5">
+            <Calendar className="h-3.5 w-3.5" />
+            <span>
+              {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" })}, {new Date().toLocaleTimeString("en-US", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+            </span>
+          </div>
+
           {/* Likes */}
           <div className="flex items-center gap-1.5" title="Likes">
             <ThumbsUp className="h-3.5 w-3.5" />
             <span className="font-medium">{post.reactions.likes}</span>
           </div>
 
-          {/* Dislikes (Optional - smaller/lighter) */}
-          <div
-            className="flex items-center gap-1.5 text-gray-300"
-            title="Dislikes"
-          >
+          {/* Dislikes */}
+          <div className="flex items-center gap-1.5 text-gray-300" title="Dislikes">
             <ThumbsDown className="h-3.5 w-3.5" />
             <span className="font-medium">{post.reactions.dislikes}</span>
           </div>
@@ -102,21 +95,16 @@ export const BlogCard = ({ post }: BlogCardProps) => {
       </div>
 
       {/* Action Buttons */}
-      <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-        <span className="text-[10px] uppercase font-semibold text-gray-400 tracking-wider">
-          {post.tags[0]}
-        </span>
-        <div className="flex gap-2">
-          <button
-            onClick={handleSave}
-            className={saved ? "text-yellow-500" : "text-gray-400 hover:text-gray-900 transition-colors"}
-          >
-            <Bookmark className="h-4 w-4" fill={saved ? "currentColor" : "none"} />
-          </button>
-          <button className="text-gray-400 hover:text-gray-900 transition-colors">
-            <MoreHorizontal className="h-4 w-4" />
-          </button>
-        </div>
+      <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
+        <button
+          onClick={handleSave}
+          className={saved ? "text-yellow-500" : "text-gray-400 hover:text-gray-900 transition-colors"}
+        >
+          <Bookmark className="h-4 w-4" fill={saved ? "currentColor" : "none"} />
+        </button>
+        <button className="text-gray-400 hover:text-gray-900 transition-colors">
+          <MoreHorizontal className="h-4 w-4" />
+        </button>
       </div>
     </div>
   );

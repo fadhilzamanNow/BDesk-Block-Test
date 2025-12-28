@@ -4,13 +4,15 @@ import heroPost from "@/assets/heroPost.svg";
 import { BlogCard } from "@/components/BlogCard";
 import {
   ArrowUpRight,
+  Calendar,
   ChevronLeft,
   ChevronRight,
+  Eye,
   LayoutGrid,
   List,
-  MessageCircle,
   Plus,
   Search,
+  ThumbsDown,
   ThumbsUp,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -260,17 +262,28 @@ function RouteComponent() {
                         </span>
                       </div>
                       <h5
-                        onClick={() => toast.info("Post detail coming soon!")}
+                        onClick={() => toast.info("Fitur belum tersedia")}
                         className="text-sm font-bold text-gray-900 leading-snug group-hover:underline cursor-pointer"
                       >
                         {post.title}
                       </h5>
                       <div className="flex items-center gap-4 text-[10px] text-gray-400">
                         <div className="flex items-center gap-1">
+                          <Calendar className="h-3 w-3" />
+                          {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" })}, {new Date().toLocaleTimeString("en-US", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                        </div>
+                        <div className="flex items-center gap-1">
                           <ThumbsUp className="h-3 w-3" />
                           {post.reactions.likes}
                         </div>
-                        <span>{post.views} views</span>
+                        <div className="flex items-center gap-1 text-gray-300">
+                          <ThumbsDown className="h-3 w-3" />
+                          {post.reactions.dislikes}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Eye className="h-3 w-3" />
+                          {post.views}
+                        </div>
                       </div>
                     </div>
                   ))
@@ -280,7 +293,7 @@ function RouteComponent() {
                 <Button
                   variant="outline"
                   className="w-full mt-6 border-gray-200 text-sm font-semibold h-10"
-                  onClick={() => toast.info("See all saved posts coming soon!")}
+                  onClick={() => toast.info("Fitur belum tersedia")}
                 >
                   See all <ArrowUpRight className="ml-2 h-4 w-4" />
                 </Button>
