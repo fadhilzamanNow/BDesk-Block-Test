@@ -16,66 +16,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { usePosts } from "@/hooks/usePosts";
+import { useState } from "react";
+
 export const Route = createFileRoute("/_public/post")({
   component: RouteComponent,
 });
-
-const BLOG_POSTS: BlogPost[] = [
-  {
-    id: 1,
-    title: "His mother had always taught him",
-    body: "His mother had always taught him not to ever think of himself as better than others. He'd tried to live by this motto. He never looked down on those who were less fortunate or who had less money than him.",
-    tags: ["history", "american", "crime"],
-    reactions: { likes: 192, dislikes: 25 },
-    views: 305,
-    userId: 121,
-  },
-  {
-    id: 2,
-    title: "He was an expert but not in a discipline",
-    body: "He was an expert but not in a discipline that anyone could fully appreciate. He knew how to hold the cone just right so that the soft server ice-cream fell into it at the precise angle.",
-    tags: ["french", "fiction", "english"],
-    reactions: { likes: 859, dislikes: 32 },
-    views: 4884,
-    userId: 91,
-  },
-  {
-    id: 3,
-    title: "The mystery of the old lighthouse",
-    body: "The lighthouse had stood on the cliff for over a century, guiding ships safely to the harbor. But lately, strange lights had been seen flickering in the tower, even though the keeper had left years ago.",
-    tags: ["mystery", "thriller", "ocean"],
-    reactions: { likes: 420, dislikes: 10 },
-    views: 1250,
-    userId: 45,
-  },
-  {
-    id: 4,
-    title: "Cooking the perfect steak",
-    body: "Many people think cooking a steak is easy, but getting that perfect medium-rare sear requires patience, high heat, and a little bit of butter basting at the very end.",
-    tags: ["food", "cooking", "lifestyle"],
-    reactions: { likes: 1500, dislikes: 45 },
-    views: 8900,
-    userId: 12,
-  },
-  {
-    id: 5,
-    title: "Why React is taking over the world",
-    body: "Component-based architecture has revolutionized web development. It allows developers to build reusable UI elements that manage their own state, making complex apps easier to maintain.",
-    tags: ["tech", "coding", "react"],
-    reactions: { likes: 2300, dislikes: 120 },
-    views: 15000,
-    userId: 88,
-  },
-  {
-    id: 6,
-    title: "The quiet morning walk",
-    body: "There is something magical about walking through the city before it wakes up. The streets are empty, the air is crisp, and you can actually hear the birds singing.",
-    tags: ["lifestyle", "morning", "health"],
-    reactions: { likes: 340, dislikes: 5 },
-    views: 600,
-    userId: 33,
-  },
-];
 
 const SAVED_POSTS = [
   {
@@ -104,7 +50,15 @@ const TAGS = [
   "Politic",
 ];
 
+const LIMIT = 6;
+
 function RouteComponent() {
+  const [page, setPage] = useState(1);
+  const skip = (page - 1) * LIMIT;
+  const { data, isLoading } = usePosts({ limit: LIMIT, skip });
+  const posts = data?.posts ?? [];
+  const totalPages = Math.ceil((data?.total ?? 0) / LIMIT);
+
   return (
     <div>
       <section className="bg-gray-50 border-b border-gray-100">
@@ -172,37 +126,55 @@ function RouteComponent() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-10">
-              {BLOG_POSTS.map((post) => (
-                <BlogCard key={post.id} post={post} />
-              ))}
+              {isLoading ? (
+                <p>Loading...</p>
+              ) : (
+                posts.map((post) => <BlogCard key={post.id} post={post} />)
+              )}
             </div>
 
             <div className="flex items-center justify-between pt-10 border-t border-gray-100">
               <span className="text-sm text-gray-500">
-                Showing {BLOG_POSTS.length} of 50 Posts
+                Showing {posts.length} of {data?.total ?? 0} Posts
               </span>
               <div className="flex items-center gap-2">
                 <Button
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8 text-gray-400"
+                  disabled={page === 1}
+                  onClick={() => setPage((p) => p - 1)}
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
-                <Button className="h-8 w-8 bg-[#3B82F6] hover:bg-blue-600 text-white p-0">
-                  1
-                </Button>
-                <Button variant="ghost" className="h-8 w-8 text-gray-600 p-0">
-                  2
-                </Button>
-                <Button variant="ghost" className="h-8 w-8 text-gray-600 p-0">
-                  3
-                </Button>
-                <span className="text-gray-400">...</span>
+                {Array.from({ length: Math.min(totalPages, 3) }, (_, i) => i + 1).map((p) => (
+                  <Button
+                    key={p}
+                    className={p === page ? "h-8 w-8 bg-[#3B82F6] hover:bg-blue-600 text-white p-0" : "h-8 w-8 text-gray-600 p-0"}
+                    variant={p === page ? "default" : "ghost"}
+                    onClick={() => setPage(p)}
+                  >
+                    {p}
+                  </Button>
+                ))}
+                {totalPages > 3 && (
+                  <>
+                    <span className="text-gray-400">...</span>
+                    <Button
+                      className={totalPages === page ? "h-8 w-8 bg-[#3B82F6] hover:bg-blue-600 text-white p-0" : "h-8 w-8 text-gray-600 p-0"}
+                      variant={totalPages === page ? "default" : "ghost"}
+                      onClick={() => setPage(totalPages)}
+                    >
+                      {totalPages}
+                    </Button>
+                  </>
+                )}
                 <Button
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8 text-gray-600"
+                  disabled={page === totalPages}
+                  onClick={() => setPage((p) => p + 1)}
                 >
                   <ChevronRight className="h-4 w-4" />
                 </Button>
